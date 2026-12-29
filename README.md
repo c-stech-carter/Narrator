@@ -48,7 +48,7 @@ https://github.com/imageio/imageio-ffmpeg
 
 ## Testing status
 
-The engine and playback controls have been exercised on Linux with Chromium. The Windows launcher still needs a Windows test.
+The engine and playback controls have been exercised on Linux with Chromium. The [Windows test](https://github.com/c-stech-carter/Narrator/actions/runs/52422837523) passed setup and MP3 and M4B generation from the extracted ZIP. Interactive Windows playback remains untested.
 
 ## Checking an installation
 
