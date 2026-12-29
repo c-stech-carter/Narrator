@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Narrator</title>
+<style>
+*{box-sizing:border-box}body{background:#efeee7;color:#183836;font:16px 'Segoe UI',Arial;margin:4vh auto;width:min(1160px,94%)}header,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{margin-bottom:22px}b{font: bold 30px Georgia}small{font-size:14px;color:#516964}main{display:grid;grid-template-columns:1fr 310px;gap:18px}article,aside,footer{background:#fffef9;border:1px solid #dadcd2;border-radius:16px;padding:24px}aside{background:#143b39;color:white}input,textarea,button,select{font:inherit;color:inherit}button,select{background:#f6f6ef;color:#163936;padding:10px 14px;border:1px solid #ced6ca;border-radius:9px;cursor:pointer}button:hover{background:#dfeddf}button:disabled{opacity:.5;cursor:wait}label{display:block;margin:0 0 20px}select,input[type=range],progress{width:100%;accent-color:#eaaf77;margin-top:8px}output{float:right;color:#ffc591}#title,textarea{width:100%;background:transparent;border:0;font:30px Georgia}textarea{resize:vertical;height:45vh;min-height:280px;font:19px/1.65 Georgia;border-top:1px solid #ddd;margin:16px 0;padding:16px 8px 0 0}#make{background:#ffbc83;font-weight:bold}#make,#sample{width:100%;margin-top:10px}footer{margin-top:18px;padding:14px}audio{flex:1;min-width:240px}#chap{width:auto;margin:0}#msg{margin:14px 0 0;overflow-wrap:anywhere}header button:first-of-type{margin-left:auto}#count{margin-left:auto}@media(max-width:800px){main{display:block}aside{margin-top:14px}}
+</style>
+<header><b>◖ Narrator</b><small>Local audiobook studio</small><button id="open">Open text</button><input id="file" type="file" accept=".txt,.md" hidden><button id="save">Save text</button><button id="folder">Recordings ↗</button></header>
+<main><article><input id="title" aria-label="Title" value="First Reading"><textarea id="body" aria-label="Manuscript" spellcheck="false" placeholder="Paste your writing here…"></textarea><div class="row"><button id="example">Load sample essay</button><small id="count"></small></div></article>
+<aside><label>British English<select id="voice"><option value="bf_emma">Emma</option><option value="bf_isabella">Isabella</option><option value="bf_alice">Alice</option><option value="bf_lily">Lily</option></select></label>
+<label>Speed <output id="rate"></output><input type="range" id="speed" min=".7" max="1.3" step=".01" value=".94"></label>
+<label>Paragraph pause <output id="gap"></output><input type="range" id="pause" min="0" max="3" step=".05" value=".65"></label>
+<label>Automatic chapters<select id="minutes"><option value="3">About 3 minutes</option><option value="5" selected>About 5 minutes</option><option value="10">About 10 minutes</option><option value="15">About 15 minutes</option></select></label>
+<button id="sample">Preview selection or opening</button><button id="make">Create MP3 + M4B</button>
+<div id="msg" role="status">Ready</div><progress id="bar" value="0" max="100"></progress><button id="stop" hidden>Cancel</button></aside></main>
+<footer><button id="back">−15 s</button><audio controls id="player"></audio><button id="next">+15 s</button><select id="chap" aria-label="Jump to chapter"><option>Chapters</option></select></footer>
+<script>
+const el=id=>document.getElementById(id),body=el('body'),player=el('player'),val=id=>el(id).value;
+function refresh(){el('count').textContent=(body.value.match(/\S+/g)||[]).length+' words';el('rate').value=val('speed')+'×';el('gap').value=val('pause')+' s'}
+document.oninput=refresh;
+async function example(){body.value=await(await fetch('/essay')).text();el('title').value='First Reading';refresh()}
+example();el('example').onclick=()=>confirm('Replace current text with the sample?')&&example();
+el('open').onclick=()=>el('file').click();
+el('file').onchange=async e=>{let f=e.target.files[0];if(f&&confirm('Replace the current text?')){body.value=await f.text();el('title').value=f.name.replace(/\.[^.]*$/,'');refresh()}e.target.value=''};
+el('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body.value]));a.download=val('title')+'.txt';a.click()};
+async function post(path,data){let r=await fetch('/'+path,{method:'POST',headers:{'X-Token':'@TOKEN@'},body:JSON.stringify(data)});if(!r.ok)throw Error('Request failed. Check the Narrator window.')}
+el('folder').onclick=()=>post('folder');el('stop').onclick=()=>post('stop');
+function busy(b){el('make').disabled=el('sample').disabled=b;el('stop').hidden=!b}
+async function poll(){try{let s=await(await fetch('/state')).json();busy(s.busy);el('bar').value=s.percent;el('msg').textContent=s.message;
+if(s.busy)return setTimeout(poll,650);
+if(s.path){current=s.preview?null:s.path;player.onloadedmetadata=()=>{if(s.position>0&&s.position<player.duration)player.currentTime=s.position};URL.revokeObjectURL(player.src);player.src=URL.createObjectURL(await (await fetch('/audio')).blob());el('chap').replaceChildren(new Option('Jump to…',''));s.marks.slice(0,-1).forEach((t,i)=>el('chap').add(new Option('Chapter '+(i+1),t)));if(s.preview)player.play().catch(()=>{})}
+}catch(e){el('msg').textContent='Connection lost. Check the Narrator console.'}}
+async function start(preview){let text=(preview&&body.value.slice(body.selectionStart,body.selectionEnd))||body.value;if(!text.trim())return;busy(true);player.pause();try{await post('start',{preview,body:text,title:val('title'),speed:val('speed'),pause:val('pause'),minutes:val('minutes'),voice:val('voice')});poll()}catch(e){busy(false);el('msg').textContent=e.message}}
+el('sample').onclick=()=>start(true);el('make').onclick=()=>start(false);
+el('chap').onchange=e=>{if(e.target.value!=='')player.currentTime=Number(e.target.value);e.target.selectedIndex=0};
+el('back').onclick=()=>player.currentTime=Math.max(0,player.currentTime-15);el('next').onclick=()=>player.currentTime+=15;
+let current=null;
+function bookmark(){if(current&&player.readyState)fetch('/position',{method:'POST',keepalive:true,headers:{'X-Token':'@TOKEN@'},body:JSON.stringify({path:current,time:player.ended?0:player.currentTime})}).catch(()=>{})}
+player.onpause=bookmark;player.onseeked=bookmark;window.onpagehide=bookmark;
+setInterval(()=>{if(!player.paused)bookmark()},5000);
+poll()
+</script></html>

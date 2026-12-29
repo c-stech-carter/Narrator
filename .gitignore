@@ -1,0 +1,14 @@
+Recordings/
+runtime/
+.venv/
+.ready
+*.onnx
+*.bin
+*.part
+*.zip
+*.mp3
+*.m4b
+*.wav
+*.txt
+!First Reading.txt
+__pycache__/
