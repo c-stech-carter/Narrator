@@ -12,8 +12,15 @@ runtime\uv.exe pip install --python .venv\Scripts\python.exe kokoro-onnx==0.4.9 
 if errorlevel 1 goto failed
 echo ready>.ready
 :run
+if /i "%~1"=="--smoke" goto smoke
 .venv\Scripts\python.exe app.py
 if not errorlevel 1 exit /b 0
 :failed
 echo Narrator stopped. See the message above and README.md.
+if /i "%~1"=="--smoke" exit /b 1
 pause
+exit /b 1
+
+:smoke
+.venv\Scripts\python.exe smoke.py
+exit /b %errorlevel%

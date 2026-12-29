@@ -2,6 +2,10 @@
 Offline audiobook narration with Kokoro TTS
 
 Turn plain text into MP3 and chaptered M4B audiobooks with four British English voices. Narrator runs a Python server on your PC and opens the editor in your browser.
+[Download Narrator for Windows x64](https://github.com/c-stech-carter/Narrator/raw/refs/heads/main/Narrator-Windows.zip) · First launch requires internet.
+
+![Narrator editor with British voices and playback controls](docs/narrator.png)
+
 
 ## Getting started
 
@@ -45,3 +49,11 @@ https://github.com/imageio/imageio-ffmpeg
 ## Testing status
 
 The engine and playback controls have been exercised on Linux with Chromium. The Windows launcher still needs a Windows test.
+
+## Checking an installation
+
+In a Command Prompt in the extracted folder, run `Start.cmd --smoke`. This installs missing components, synthesizes two short passages with Emma, decodes both audio formats and removes the temporary recordings.
+
+## License and credits
+
+Narrator's original code uses the [MIT license](LICENSE). See [third-party acknowledgments](THIRD_PARTY.md) for the model, runtime and libraries.
