@@ -1,6 +1,8 @@
 # Narrator
 Offline audiobook narration with Kokoro TTS
 
+For Brazilian Portuguese, see [Narrador](https://github.com/c-stech-carter/Narrador).
+
 Turn plain text into MP3 and chaptered M4B audiobooks with four British English voices. Narrator runs a Python server on your PC and opens the editor in your browser.
 [Download Narrator for Windows x64](https://github.com/c-stech-carter/Narrator/raw/refs/heads/main/Narrator-Windows.zip) · First launch requires internet.
 
