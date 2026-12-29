@@ -7,6 +7,10 @@ Turn plain text into MP3 and chaptered M4B audiobooks with four British English 
 ![Narrator editor with British voices and playback controls](docs/narrator.png)
 
 
+## Pronunciation
+
+Narrator may mispronounce some words, especially names of people and places. Before recording the full text, select a sentence containing the name and click **Preview selection or opening**. If it sounds wrong, try spelling the name the way it sounds in a copy of your text and preview it again.
+
 ## Getting started
 
 1. Extract the entire ZIP into a short writable path in your home folder.
