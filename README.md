@@ -1,6 +1,7 @@
 # Narrator
 
-**[🇧🇷 Brazilian Portuguese version / Versão em português do Brasil → Narrador](https://github.com/c-stech-carter/Narrador)**
+🇧🇷 **Versão em português aqui:** [Narrador](https://github.com/c-stech-carter/Narrador)  
+**Portuguese version here:** [Narrador](https://github.com/c-stech-carter/Narrador)
 
 Offline audiobook narration with Kokoro TTS
 
